@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>聚餐 AA 算账器 · 最少转账结算 | ces.com.cfd</title>
+  <meta name="description" content="多人聚餐、拼车、短途旅行 AA 分账计算器。支持均摊、按份数和自定义金额，自动算出最少转账方案，支持复制微信账单、生成账单长图与分享核对链接。">
+  <meta property="og:title" content="聚餐 AA 算账器 · ces.com.cfd">
+  <meta property="og:description" content="精准到分的 AA 分账工具，最少转账方案一目了然，一键生成微信结算文本与账单长图。">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/topbar.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="ces-topbar" aria-label="站点导航">
+    <div class="ces-topbar-inner">
+      <a class="ces-topbar-brand" href="/">
+        <img class="ces-topbar-mark" src="/assets/favicon.svg" alt="">
+        <span>ces.com.cfd</span>
+      </a>
+      <div class="ces-topbar-nav">
+        <a class="ces-topbar-link" href="/">工具集</a>
+        <a class="ces-topbar-link" href="/wheel/">今天转什么</a>
+        <a class="ces-topbar-link is-active" href="/split/" aria-current="page">聚餐 AA</a>
+        <a class="ces-topbar-link" href="/image/">图片工坊</a>
+        <a class="ces-topbar-link" href="/qr/">二维码</a>
+        <a class="ces-topbar-link" href="/focus/">番茄专注</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-shell">
+    <header class="site-header">
+      <div class="brand-block">
+        <h1>聚餐 AA 算账器</h1>
+        <p class="subtitle">多人聚餐、拼车、旅行分账，精确到分，自动算出最少转账次数</p>
+      </div>
+      <div class="header-actions">
+        <button id="new-event-btn" class="btn-secondary btn-sm" type="button">新建空白账单</button>
+        <button id="load-sample-btn" class="btn-utility" type="button">载入示例</button>
+      </div>
+    </header>
+
+    <section class="event-bar" aria-label="账单切换与信息">
+      <div id="event-tabs" class="event-tabs"></div>
+      <div class="event-meta-fields">
+        <input id="event-name-input" class="input event-name-input" type="text" maxlength="40" aria-label="账单名称" placeholder="账单名称，如：周五火锅局">
+        <input id="event-date-input" class="input event-date-input" type="date" aria-label="账单日期">
+        <button id="delete-event-btn" class="btn-text btn-text--danger" type="button" title="删除当前账单">删除</button>
+      </div>
+    </section>
+
+    <div id="shared-banner" class="shared-banner" hidden>
+      <span id="shared-banner-text">你正在查看一份分享的账单，已保存到本地供核对与编辑。</span>
+      <button id="dismiss-shared-btn" class="btn-text" type="button">知道了</button>
+    </div>
+
+    <div class="split-layout">
+      <!-- Left: Participants + Add/Edit Expense + Expense List -->
+      <div class="split-main">
+        <section class="panel" aria-labelledby="members-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="members-heading" class="panel-title">参与成员</h2>
+              <p class="panel-subtitle">支持用逗号或空格一次添加多人，例如：小明, 小红, 阿杰</p>
+            </div>
+            <span id="member-count" class="count-pill tabular-nums">4 人</span>
+          </div>
+          <form id="member-form" class="inline-form">
+            <input id="member-input" class="input" type="text" maxlength="100" placeholder="输入成员名字…" aria-label="添加成员" autocomplete="off">
+            <button class="btn-primary" type="submit">添加</button>
+          </form>
+          <div id="member-list" class="member-chips" aria-label="成员列表"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="expense-form-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="expense-form-heading" class="panel-title">记一笔账目</h2>
+              <p class="panel-subtitle">可按均摊、份数比例或自定义金额分配，不喝酒或提前离场也能精准扣除</p>
+            </div>
+            <button id="cancel-edit-btn" class="btn-text" type="button" hidden>取消编辑</button>
+          </div>
+
+          <form id="expense-form" class="expense-form">
+            <div class="form-row-2">
+              <label class="field">
+                <span class="field-label">消费项目</span>
+                <input id="exp-title" class="input" type="text" maxlength="50" placeholder="例如：火锅锅底与肉菜、打车费" required>
+              </label>
+              <label class="field">
+                <span class="field-label">金额（元）</span>
+                <input id="exp-amount" class="input tabular-nums" type="number" step="0.01" min="0.01" placeholder="0.00" inputmode="decimal" required>
+              </label>
+            </div>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span class="field-label">谁先垫付</span>
+                <select id="exp-payer" class="select"></select>
+              </label>
+              <div class="field">
+                <span class="field-label">分摊方式</span>
+                <div class="mode-switch" role="group" aria-label="分摊方式">
+                  <button class="mode-btn is-active" type="button" data-mode="equal">均摊</button>
+                  <button class="mode-btn" type="button" data-mode="weights">按份数</button>
+                  <button class="mode-btn" type="button" data-mode="exact">自定义金额</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <span>参与分摊的人</span>
+                <span class="participant-tools">
+                  <button id="select-all-btn" class="btn-text" type="button">全选</button>
+                  <button id="fill-diff-btn" class="btn-text" type="button" hidden>一键补齐差额</button>
+                </span>
+              </div>
+              <div id="exp-participants" class="exp-participants"></div>
+              <p id="exp-validation" class="exp-validation" aria-live="polite"></p>
+            </div>
+
+            <div class="expense-submit-row">
+              <button id="exp-submit-btn" class="btn-primary" type="submit">添加账目</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel" aria-labelledby="expense-list-heading">
+          <div class="panel-header">
+            <h2 id="expense-list-heading" class="panel-title">账目明细</h2>
+            <span id="expense-count" class="count-pill tabular-nums">0 笔</span>
+          </div>
+          <ul id="expense-list" class="expense-list" aria-label="已记录账目列表"></ul>
+          <p id="expense-empty" class="empty-hint" hidden>还没有记账，先在上面添加一笔消费吧。</p>
+        </section>
+      </div>
+
+      <!-- Right: Settlement Result -->
+      <aside class="split-side" aria-label="结算结果">
+        <div class="panel settlement-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">结算方案</h2>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-item">
+              <span class="metric-label">总支出</span>
+              <span id="metric-total" class="metric-value tabular-nums">¥0.00</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">人均参考</span>
+              <span id="metric-avg" class="metric-value tabular-nums">¥0.00</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">最少转账</span>
+              <span id="metric-count" class="metric-value tabular-nums">0 笔</span>
+            </div>
+          </div>
+
+          <div id="settlement-errors" class="settlement-errors" hidden></div>
+
+          <div class="transfer-section">
+            <h3 class="section-label">怎么转最省事</h3>
+            <ul id="transfer-list" class="transfer-list" aria-label="最少转账建议"></ul>
+          </div>
+
+          <div class="ledger-section">
+            <h3 class="section-label">每人收支明细</h3>
+            <div class="table-wrap">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>成员</th>
+                    <th class="num">已垫付</th>
+                    <th class="num">应付</th>
+                    <th class="num">净额</th>
+                  </tr>
+                </thead>
+                <tbody id="ledger-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="export-actions">
+            <button id="copy-wechat-btn" class="btn-primary" type="button">复制微信账单</button>
+            <button id="export-png-btn" class="btn-secondary" type="button">保存账单长图 (PNG)</button>
+            <button id="share-link-btn" class="btn-utility btn-utility--accent" type="button">复制分享核对链接</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <span>ces.com.cfd/split/ · 账单数据保存在你的本地浏览器</span>
+      <div class="footer-links">
+        <a href="/">返回工具集</a>
+        <a href="/wheel/">今天转什么</a>
+      </div>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/shared/site.js"></script>
+  <script src="settlement.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今天转什么 · 随机决策转盘 | ces.com.cfd</title>
+  <meta name="description" content="治好今天吃什么、周末干嘛、下午茶喝啥、宵夜吃什么的选择困难。支持选项权重、排除重转、本地保存与一键分享同款转盘。">
+  <meta property="og:title" content="今天转什么 · 随机决策转盘">
+  <meta property="og:description" content="不知道吃什么或周末去哪玩？转一下立刻帮你拍板，支持自定义清单与分享。">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%232C221C'/%3E%3Cpath d='M32 7 A25 25 0 0 1 57 32 L32 32 Z' fill='%23D94E34'/%3E%3Cpath d='M57 32 A25 25 0 0 1 32 57 L32 32 Z' fill='%23F3C969'/%3E%3Cpath d='M32 57 A25 25 0 0 1 7 32 L32 32 Z' fill='%234F8A6E'/%3E%3Cpath d='M7 32 A25 25 0 0 1 32 7 L32 32 Z' fill='%23F4E7D3'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23FFFDF9' stroke='%232C221C' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23D94E34'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/topbar.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="ces-topbar" aria-label="站点导航">
+    <div class="ces-topbar-inner">
+      <a class="ces-topbar-brand" href="/">
+        <img class="ces-topbar-mark" src="../assets/favicon.svg" alt="">
+        <span>ces.com.cfd</span>
+      </a>
+      <div class="ces-topbar-nav">
+        <a class="ces-topbar-link" href="/">工具集</a>
+        <a class="ces-topbar-link is-active" href="/wheel/" aria-current="page">今天转什么</a>
+        <a class="ces-topbar-link" href="/split/">聚餐 AA</a>
+        <a class="ces-topbar-link" href="/image/">图片工坊</a>
+        <a class="ces-topbar-link" href="/qr/">二维码</a>
+        <a class="ces-topbar-link" href="/focus/">番茄专注</a>
+      </div>
+    </div>
+  </nav>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="brand-block">
+        <h1>今天转什么</h1>
+        <p class="subtitle">治好今天吃什么、周末干嘛的选择困难</p>
+      </div>
+      <div class="header-actions">
+        <button id="sound-toggle" class="btn-utility" type="button" aria-pressed="true" title="开关转盘音效">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path class="sound-wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path class="sound-wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            <line class="sound-mute-line" x1="22" y1="9" x2="16" y2="15"></line>
+            <line class="sound-mute-line" x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+          <span id="sound-label">音效已开</span>
+        </button>
+        <button id="share-btn" class="btn-utility btn-utility--accent" type="button" title="生成链接并复制分享当前转盘">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span>分享当前转盘</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="scene-bar" id="scene-bar" aria-label="决策场景">
+      <button class="scene-tab is-active" type="button" data-scene="eat">今天吃什么</button>
+      <button class="scene-tab" type="button" data-scene="weekend">周末干嘛</button>
+      <button class="scene-tab" type="button" data-scene="drink">下午茶喝啥</button>
+      <button class="scene-tab" type="button" data-scene="supper">宵夜吃什么</button>
+      <button class="scene-tab" type="button" data-scene="custom">自定义</button>
+    </nav>
+
+    <main class="workspace">
+      <section class="wheel-column" aria-label="决策转盘">
+        <div class="wheel-stage" id="wheel-stage">
+          <div class="wheel-pointer" id="wheel-pointer" aria-hidden="true">
+            <svg viewBox="0 0 44 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <filter id="pointerShadow" x="-20%" y="-10%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#1F1A17" flood-opacity="0.3"/>
+                </filter>
+              </defs>
+              <g filter="url(#pointerShadow)">
+                <path d="M22 53C22 53 7 32.5 7 20C7 11.7157 13.7157 5 22 5C30.2843 5 37 11.7157 37 20C37 32.5 22 53 22 53Z" fill="#D94E34" stroke="#FFFDF9" stroke-width="2.5"/>
+                <circle cx="22" cy="19.5" r="5" fill="#F3C969" stroke="#2C221C" stroke-width="1.8"/>
+              </g>
+            </svg>
+          </div>
+          <canvas id="wheel-canvas" aria-label="随机决策转盘画布"></canvas>
+          <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+          <button id="spin-btn" class="spin-btn" type="button" aria-label="开始旋转决策转盘">
+            <span class="spin-btn-text" id="spin-btn-text">开始</span>
+          </button>
+        </div>
+
+        <div class="result-banner" id="result-banner" aria-live="polite" data-state="idle">
+          <p class="result-eyebrow" id="result-eyebrow">准备就绪</p>
+          <div class="result-title" id="result-title">点中心「开始」或按 Space 键开转</div>
+          <p class="result-sub" id="result-sub">也可以在右侧增减备选或调整权重</p>
+          <div class="result-actions" id="result-actions" hidden>
+            <button id="spin-again-btn" class="btn-action btn-action--primary" type="button">再转一次</button>
+            <button id="exclude-respin-btn" class="btn-action" type="button">排除此项再转</button>
+            <button id="copy-result-btn" class="btn-action" type="button">复制结果</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="editor-column" aria-label="备选清单管理">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 id="panel-title">今天吃什么</h2>
+              <span class="count-badge" id="active-count">10 项生效</span>
+            </div>
+            <div class="panel-header-actions">
+              <button id="restore-excluded-btn" class="btn-text" type="button" hidden>恢复已排除</button>
+              <button id="reset-scene-btn" class="btn-text" type="button">恢复默认</button>
+            </div>
+          </div>
+
+          <form id="add-form" class="add-form">
+            <input
+              id="add-input"
+              class="add-input"
+              type="text"
+              maxlength="120"
+              placeholder="添加新选项，支持逗号或换行批量粘贴…"
+              aria-label="添加新选项"
+              autocomplete="off"
+            >
+            <button id="add-submit" class="add-submit" type="submit">添加</button>
+          </form>
+
+          <p id="editor-hint" class="editor-hint" aria-live="polite">点击文字可编辑，点击右侧权重可调节出现概率</p>
+
+          <ul id="option-list" class="option-list" aria-label="当前转盘备选列表"></ul>
+
+          <div class="history-section">
+            <div class="history-header">
+              <h3>最近抽中</h3>
+              <button id="clear-history-btn" class="btn-text" type="button" hidden>清空</button>
+            </div>
+            <ul id="history-list" class="history-list" aria-label="最近抽中记录"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>ces.com.cfd · 自定义清单保存在本地浏览器 · 按 <kbd>Space</kbd> 快速开始</p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

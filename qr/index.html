@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>极简二维码工坊 · Wi-Fi / 电子名片 / 矢量 SVG | ces.com.cfd</title>
+  <meta name="description" content="纯前端离线生成标准二维码，支持网址文本、Wi-Fi 扫码连网、电子名片 vCard。可自定义圆点样式、配色、文字或 Logo 徽标与打印卡片，一键导出高清 PNG 或矢量 SVG。">
+  <meta property="og:title" content="极简二维码工坊 · ces.com.cfd">
+  <meta property="og:description" content="支持 Wi-Fi 连网、电子名片、圆点风格与打印卡片的纯本地二维码生成器。">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/topbar.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="ces-topbar" aria-label="站点导航">
+    <div class="ces-topbar-inner">
+      <a class="ces-topbar-brand" href="/">
+        <img class="ces-topbar-mark" src="/assets/favicon.svg" alt="">
+        <span>ces.com.cfd</span>
+      </a>
+      <div class="ces-topbar-nav">
+        <a class="ces-topbar-link" href="/">工具集</a>
+        <a class="ces-topbar-link" href="/wheel/">今天转什么</a>
+        <a class="ces-topbar-link" href="/split/">聚餐 AA</a>
+        <a class="ces-topbar-link" href="/image/">图片工坊</a>
+        <a class="ces-topbar-link is-active" href="/qr/" aria-current="page">二维码</a>
+        <a class="ces-topbar-link" href="/focus/">番茄专注</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-shell">
+    <header class="site-header">
+      <div class="brand-block">
+        <h1>极简二维码工坊</h1>
+        <p class="subtitle">纯本地生成标准可扫二维码，支持 Wi-Fi 扫码连网、电子名片与打印卡片导出</p>
+      </div>
+      <div class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <span>零上传 · 永久有效不过期</span>
+      </div>
+    </header>
+
+    <div class="qr-layout">
+      <!-- Left: Content & Style -->
+      <div class="qr-controls">
+        <section class="panel">
+          <div class="tab-bar tab-bar--tight" role="tablist" aria-label="二维码内容类型">
+            <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-qr-tab="text">网址 / 文本</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-qr-tab="wifi">Wi-Fi 连网</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-qr-tab="vcard">电子名片</button>
+          </div>
+
+          <div id="qr-pane-text" class="qr-form">
+            <label class="field">
+              <span class="field-label">
+                <span>网址或任意文字</span>
+                <button id="qr-sample-url-btn" class="btn-text" type="button">填入本站网址</button>
+              </span>
+              <textarea id="qr-text-input" class="textarea" rows="3" placeholder="输入 https://... 或任何中文/英文文本">https://ces.com.cfd/</textarea>
+            </label>
+          </div>
+
+          <div id="qr-pane-wifi" class="qr-form" hidden>
+            <div class="qr-grid-2">
+              <label class="field">
+                <span class="field-label">Wi-Fi 名称（SSID）</span>
+                <input id="wifi-ssid" class="input" type="text" placeholder="例如：Home_5G" value="Home_5G">
+              </label>
+              <label class="field">
+                <span class="field-label">加密方式</span>
+                <select id="wifi-enc" class="select">
+                  <option value="WPA">WPA / WPA2 / WPA3</option>
+                  <option value="WEP">WEP</option>
+                  <option value="nopass">无密码开放网络</option>
+                </select>
+              </label>
+            </div>
+            <label class="field" id="wifi-pass-field">
+              <span class="field-label">
+                <span>Wi-Fi 密码</span>
+                <button id="wifi-toggle-pass" class="btn-text" type="button">隐藏密码</button>
+              </span>
+              <input id="wifi-pass" class="input" type="text" placeholder="输入 Wi-Fi 密码">
+            </label>
+            <label class="check-line">
+              <input id="wifi-hidden" type="checkbox">
+              <span>隐藏网络（SSID 不广播）</span>
+            </label>
+          </div>
+
+          <div id="qr-pane-vcard" class="qr-form" hidden>
+            <div class="qr-grid-2">
+              <label class="field">
+                <span class="field-label">姓名</span>
+                <input id="vc-name" class="input" type="text" placeholder="例如：张明">
+              </label>
+              <label class="field">
+                <span class="field-label">公司 / 头衔</span>
+                <input id="vc-org" class="input" type="text" placeholder="例如：独立开发者">
+              </label>
+              <label class="field">
+                <span class="field-label">手机号</span>
+                <input id="vc-phone" class="input" type="tel" placeholder="138 0000 1234">
+              </label>
+              <label class="field">
+                <span class="field-label">电子邮箱</span>
+                <input id="vc-email" class="input" type="email" placeholder="hello@ces.com.cfd">
+              </label>
+            </div>
+            <label class="field">
+              <span class="field-label">个人主页 / 网站</span>
+              <input id="vc-url" class="input" type="url" placeholder="https://ces.com.cfd/">
+            </label>
+            <label class="field">
+              <span class="field-label">备注</span>
+              <input id="vc-note" class="input" type="text" placeholder="微信号或其他联系方式">
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">外观与卡片样式</h2>
+          <div class="style-stack">
+            <div class="qr-grid-2">
+              <div class="field">
+                <span class="field-label">码点形状</span>
+                <div class="seg-3" role="group" aria-label="码点形状">
+                  <button class="seg-btn is-active" type="button" data-qr-shape="square">方格</button>
+                  <button class="seg-btn" type="button" data-qr-shape="rounded">圆角</button>
+                  <button class="seg-btn" type="button" data-qr-shape="dots">圆点</button>
+                </div>
+              </div>
+              <label class="field">
+                <span class="field-label">容错等级</span>
+                <select id="qr-ec" class="select">
+                  <option value="L">L（7% · 容量最大）</option>
+                  <option value="M" selected>M（15% · 推荐均衡）</option>
+                  <option value="Q">Q（25% · 较高容错）</option>
+                  <option value="H">H（30% · 加徽标必选）</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field">
+              <span class="field-label">高对比配色预设</span>
+              <div class="palette-row">
+                <button class="palette-chip is-active" type="button" data-fg="#1F1A17" data-bg="#FFFFFF">
+                  <span class="palette-dot" style="background:#1F1A17"></span>经典墨白
+                </button>
+                <button class="palette-chip" type="button" data-fg="#B4382A" data-bg="#FAF6F0">
+                  <span class="palette-dot" style="background:#B4382A"></span>暖纸朱砂
+                </button>
+                <button class="palette-chip" type="button" data-fg="#24533E" data-bg="#F7FAF8">
+                  <span class="palette-dot" style="background:#24533E"></span>松林深青
+                </button>
+                <button class="palette-chip" type="button" data-fg="#25324A" data-bg="#F6F9FD">
+                  <span class="palette-dot" style="background:#25324A"></span>深蓝商务
+                </button>
+              </div>
+            </div>
+
+            <div class="qr-grid-2">
+              <label class="field">
+                <span class="field-label">前景色（码点）</span>
+                <div class="color-picker-wrap">
+                  <input id="qr-fg" type="color" value="#1F1A17">
+                  <span id="qr-fg-hex" class="color-hex tabular-nums">#1F1A17</span>
+                </div>
+              </label>
+              <label class="field">
+                <span class="field-label">背景色</span>
+                <div class="color-picker-wrap">
+                  <input id="qr-bg" type="color" value="#FFFFFF">
+                  <span id="qr-bg-hex" class="color-hex tabular-nums">#FFFFFF</span>
+                </div>
+              </label>
+            </div>
+            <p id="contrast-warn" class="contrast-warn" hidden></p>
+
+            <div class="field">
+              <span class="field-label">中心徽标</span>
+              <div class="seg-3" role="group" aria-label="中心徽标类型">
+                <button class="seg-btn is-active" type="button" data-qr-badge="none">无徽标</button>
+                <button class="seg-btn" type="button" data-qr-badge="text">文字徽标</button>
+                <button class="seg-btn" type="button" data-qr-badge="logo">上传 Logo</button>
+              </div>
+            </div>
+
+            <label id="badge-text-field" class="field" hidden>
+              <span class="field-label">中心文字（建议 1–4 个字）</span>
+              <input id="qr-badge-text" class="input" type="text" maxlength="6" placeholder="例如：WiFi 或 林" value="CES">
+            </label>
+
+            <div id="badge-logo-field" class="logo-upload-row" hidden>
+              <input id="qr-logo-file" type="file" accept="image/*" class="sr-only">
+              <button id="qr-logo-btn" class="btn-secondary btn-sm" type="button">选择本地 Logo 图片</button>
+              <span id="qr-logo-name" class="logo-name">未选择</span>
+            </div>
+
+            <label class="check-line">
+              <input id="qr-card-toggle" type="checkbox">
+              <span><strong>卡片模式</strong>：添加标题与说明，适合打印贴墙或发群里</span>
+            </label>
+
+            <div id="card-fields" class="qr-grid-2" hidden>
+              <label class="field">
+                <span class="field-label">卡片标题</span>
+                <input id="qr-card-title" class="input" type="text" maxlength="28" value="扫一扫打开">
+              </label>
+              <label class="field">
+                <span class="field-label">卡片副标题</span>
+                <input id="qr-card-sub" class="input" type="text" maxlength="40" value="ces.com.cfd">
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right: Live Preview & Export -->
+      <aside class="qr-preview-side">
+        <div class="panel qr-preview-panel">
+          <div id="qr-error" class="qr-error" hidden></div>
+          <div class="qr-canvas-box">
+            <canvas id="qr-canvas" width="1024" height="1024" aria-label="二维码实时预览"></canvas>
+          </div>
+          <p id="qr-info" class="qr-info tabular-nums">版本 V2 · 容错 M · 18 字节</p>
+
+          <div class="qr-export-actions">
+            <button id="qr-dl-png" class="btn-primary" type="button">下载高清 PNG</button>
+            <button id="qr-dl-svg" class="btn-secondary" type="button">下载矢量 SVG</button>
+            <button id="qr-copy-img" class="btn-utility btn-utility--accent" type="button">复制二维码图片</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <span>ces.com.cfd/qr/ · 遵循 ISO/IEC 18004 标准 · 纯本地编码无追踪</span>
+      <div class="footer-links">
+        <a href="/">返回工具集</a>
+        <a href="/image/">图片工坊</a>
+      </div>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/shared/site.js"></script>
+  <script src="qrcode-core.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
