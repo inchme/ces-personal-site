@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>番茄专注钟 &amp; 白噪音 · 沉浸工作台 | ces.com.cfd</title>
+  <meta name="description" content="极简番茄专注计时器，内置 Web Audio 实时合成细雨、海浪、壁炉与粉噪四轨混音，无需加载音频文件。支持今日任务清单与近 7 天本地专注统计。">
+  <meta property="og:title" content="番茄专注钟 & 白噪音 · ces.com.cfd">
+  <meta property="og:description" content="搭配实时合成自然白噪音，陪你安心做完今天最重要的一件事。">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/topbar.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="ces-topbar" aria-label="站点导航">
+    <div class="ces-topbar-inner">
+      <a class="ces-topbar-brand" href="/">
+        <img class="ces-topbar-mark" src="/assets/favicon.svg" alt="">
+        <span>ces.com.cfd</span>
+      </a>
+      <div class="ces-topbar-nav">
+        <a class="ces-topbar-link" href="/">工具集</a>
+        <a class="ces-topbar-link" href="/wheel/">今天转什么</a>
+        <a class="ces-topbar-link" href="/split/">聚餐 AA</a>
+        <a class="ces-topbar-link" href="/image/">图片工坊</a>
+        <a class="ces-topbar-link" href="/qr/">二维码</a>
+        <a class="ces-topbar-link is-active" href="/focus/" aria-current="page">番茄专注</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-shell">
+    <header class="site-header">
+      <div class="brand-block">
+        <h1>番茄专注钟 &amp; 白噪音</h1>
+        <p class="subtitle">无需登录，搭配实时合成的自然白噪音，安静做完眼前这件事</p>
+      </div>
+      <div class="header-actions">
+        <button id="notify-toggle" class="btn-utility" type="button" aria-pressed="false">桌面提醒：关</button>
+        <button id="mute-toggle" class="btn-utility" type="button" aria-pressed="false">声音已开</button>
+      </div>
+    </header>
+
+    <div class="focus-layout">
+      <!-- Left: Timer + Soundscape Mixer -->
+      <div class="focus-main">
+        <section class="panel timer-panel" aria-label="专注计时器">
+          <div class="preset-bar" role="group" aria-label="计时模式">
+            <button class="preset-btn is-active" type="button" data-mode="pomodoro" data-mins="25">专注 25′</button>
+            <button class="preset-btn" type="button" data-mode="deep" data-mins="50">深度 50′</button>
+            <button class="preset-btn" type="button" data-mode="short" data-mins="5">短休 5′</button>
+            <button class="preset-btn" type="button" data-mode="long" data-mins="15">长休 15′</button>
+            <button class="preset-btn" type="button" data-mode="stopwatch" data-mins="0">正计时</button>
+          </div>
+
+          <div class="ring-stage">
+            <svg class="progress-ring" viewBox="0 0 260 260" aria-hidden="true">
+              <circle class="ring-track" cx="130" cy="130" r="112"></circle>
+              <circle id="ring-bar" class="ring-bar" cx="130" cy="130" r="112"></circle>
+            </svg>
+            <div class="ring-center">
+              <span id="timer-status" class="timer-status">准备专注</span>
+              <span id="timer-display" class="timer-display tabular-nums">25:00</span>
+              <span id="active-task-label" class="active-task-label">未指定当前任务</span>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button id="start-btn" class="btn-primary btn-timer" type="button">开始专注</button>
+            <button id="reset-btn" class="btn-secondary" type="button">重置</button>
+            <button id="complete-btn" class="btn-utility" type="button" title="立即完成本轮并计入统计">提前完成</button>
+          </div>
+
+          <div class="custom-min-row">
+            <label for="custom-mins-input">自定义分钟</label>
+            <input id="custom-mins-input" class="input custom-min-input tabular-nums" type="number" min="1" max="120" value="25">
+            <button id="apply-custom-btn" class="btn-text" type="button">应用</button>
+            <span class="shortcut-hint">按 <kbd>Space</kbd> 开始/暂停 · <kbd>R</kbd> 重置</span>
+          </div>
+        </section>
+
+        <section class="panel mixer-panel" aria-labelledby="mixer-heading">
+          <div class="panel-header">
+            <div>
+              <h2 id="mixer-heading" class="panel-title">环境白噪音混音</h2>
+              <p class="panel-subtitle">浏览器实时合成，零流量消耗，自由调节各轨音量</p>
+            </div>
+            <div class="mixer-presets">
+              <button class="mix-chip" type="button" data-mix="rainy">雨夜自习</button>
+              <button class="mix-chip" type="button" data-mix="beach">海边阅读</button>
+              <button class="mix-chip" type="button" data-mix="cabin">壁炉微光</button>
+              <button class="mix-chip" type="button" data-mix="off">全部静音</button>
+            </div>
+          </div>
+
+          <div class="mixer-grid">
+            <label class="mixer-channel">
+              <div class="channel-head">
+                <span class="channel-name">窗外细雨</span>
+                <span id="val-rain" class="channel-val tabular-nums">0%</span>
+              </div>
+              <input id="vol-rain" type="range" min="0" max="100" value="0" data-channel="rain">
+            </label>
+
+            <label class="mixer-channel">
+              <div class="channel-head">
+                <span class="channel-name">海浪拍岸</span>
+                <span id="val-ocean" class="channel-val tabular-nums">0%</span>
+              </div>
+              <input id="vol-ocean" type="range" min="0" max="100" value="0" data-channel="ocean">
+            </label>
+
+            <label class="mixer-channel">
+              <div class="channel-head">
+                <span class="channel-name">壁炉微火</span>
+                <span id="val-fire" class="channel-val tabular-nums">0%</span>
+              </div>
+              <input id="vol-fire" type="range" min="0" max="100" value="0" data-channel="fire">
+            </label>
+
+            <label class="mixer-channel">
+              <div class="channel-head">
+                <span class="channel-name">暖调粉噪</span>
+                <span id="val-noise" class="channel-val tabular-nums">0%</span>
+              </div>
+              <input id="vol-noise" type="range" min="0" max="100" value="0" data-channel="noise">
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right: Tasks + 7-Day Stats -->
+      <aside class="focus-side">
+        <section class="panel" aria-labelledby="stats-heading">
+          <div class="panel-header">
+            <h2 id="stats-heading" class="panel-title">专注统计</h2>
+            <span class="stats-note">本地保存</span>
+          </div>
+          <div class="stats-metrics">
+            <div class="stat-box">
+              <span class="stat-label">今日时长</span>
+              <span id="stat-today-mins" class="stat-value tabular-nums">0′</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">今日番茄</span>
+              <span id="stat-today-poms" class="stat-value tabular-nums">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">连续天数</span>
+              <span id="stat-streak" class="stat-value tabular-nums">0 天</span>
+            </div>
+          </div>
+          <div id="week-chart" class="week-chart" aria-label="近 7 天专注时长柱状图"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="tasks-heading">
+          <div class="panel-header">
+            <h2 id="tasks-heading" class="panel-title">今日任务清单</h2>
+            <button id="clear-done-btn" class="btn-text" type="button">清理已完成</button>
+          </div>
+          <form id="task-form" class="task-form">
+            <input id="task-input" class="input" type="text" maxlength="60" placeholder="写下这一轮要完成的小目标…">
+            <input id="task-est" class="input task-est tabular-nums" type="number" min="1" max="12" value="1" title="预计番茄数" aria-label="预计番茄数">
+            <button class="btn-primary" type="submit">添加</button>
+          </form>
+          <ul id="task-list" class="task-list" aria-label="任务列表"></ul>
+          <p id="task-empty" class="task-empty" hidden>暂无任务，添加一条并点击设为当前专注目标吧。</p>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <span>ces.com.cfd/focus/ · 声音由 Web Audio 实时生成 · 记录保存在浏览器本地</span>
+      <div class="footer-links">
+        <a href="/">返回工具集</a>
+        <a href="/split/">聚餐 AA 算账器</a>
+      </div>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/shared/site.js"></script>
+  <script src="audio-engine.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

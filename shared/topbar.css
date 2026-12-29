@@ -1,0 +1,137 @@
+/* Scoped top navigation bar shared across all pages (including /wheel/) */
+.ces-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 52px;
+  background: rgba(250, 246, 240, 0.92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border, rgba(31, 26, 23, 0.10));
+  font-family: var(--font-sans, "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif);
+}
+
+.ces-topbar-inner {
+  max-width: 1120px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.ces-topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+  text-decoration: none;
+  color: var(--ink, #1F1A17);
+  font-family: var(--font-display, "Noto Serif SC", "Songti SC", Georgia, serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.ces-topbar-brand:hover {
+  color: var(--accent, #D94E34);
+}
+
+.ces-topbar-brand:focus-visible {
+  outline: 2px solid var(--accent, #D94E34);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.ces-topbar-mark {
+  width: 22px;
+  height: 22px;
+  display: block;
+  flex: 0 0 22px;
+}
+
+.ces-topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  min-width: 0;
+}
+
+.ces-topbar-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.ces-topbar-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 11px;
+  flex: 0 0 auto;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-muted, #6E6359);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.16s ease;
+}
+
+.ces-topbar-link:hover {
+  color: var(--ink, #1F1A17);
+}
+
+.ces-topbar-link:focus-visible {
+  outline: 2px solid var(--accent, #D94E34);
+  outline-offset: -4px;
+  border-radius: 6px;
+}
+
+.ces-topbar-link.is-active {
+  color: var(--ink, #1F1A17);
+  font-weight: 600;
+}
+
+.ces-topbar-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent, #D94E34);
+}
+
+@media (max-width: 680px) {
+  .ces-topbar {
+    height: 48px;
+  }
+
+  .ces-topbar-inner {
+    padding: 0 14px;
+    gap: 12px;
+  }
+
+  .ces-topbar-brand span {
+    display: none;
+  }
+
+  .ces-topbar-link {
+    padding: 0 7px;
+    font-size: 12.5px;
+  }
+
+  .ces-topbar-link.is-active::after {
+    left: 7px;
+    right: 7px;
+  }
+}
